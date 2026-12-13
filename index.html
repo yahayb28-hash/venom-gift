@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A message from your brother yahia bensassi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #f8f1dc;
+      --beige-bg: #cbbba6;
+      --board-bg: #09090b;
+      --seal-main: #7d1320;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #2b060d;
+      background-image:
+        linear-gradient(180deg, rgba(24, 4, 8, 0.48), rgba(14, 2, 5, 0.68)),
+        url("envelope-bg.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      color: var(--cream);
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+      transition: background-image 0.55s ease, background-color 0.55s ease;
+    }
+
+    body.letter-mode {
+      background-color: var(--beige-bg);
+      background-image:
+        linear-gradient(180deg, rgba(203, 187, 166, 0.14), rgba(203, 187, 166, 0.24)),
+        url("letter-bg.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      color: #ffffff;
+    }
+
+    .sibling-layer,
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .sibling-layer { z-index: 2; }
+    .confetti-layer { z-index: 30; }
+
+    .sibling-float {
+      position: absolute;
+      top: -36px;
+      user-select: none;
+      animation: siblingFall linear forwards;
+    }
+
+    @keyframes siblingFall {
+      0% {
+        transform: translateY(-36px) scale(0.85) rotate(0deg);
+        opacity: 0;
+      }
+      15% { opacity: 0.92; }
+      85% { opacity: 0.88; }
+      100% {
+        transform: translateY(108vh) scale(1.08) rotate(300deg);
+        opacity: 0;
+      }
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -20px;
+      width: 11px;
+      height: 18px;
+      border-radius: 3px;
+      animation: confettiFall var(--dur, 2.8s) cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(-20px) translateX(0) rotate(0deg);
+        opacity: 1;
+      }
+      50% {
+        transform: translateY(50vh) translateX(var(--sway, 35px)) rotate(360deg);
+      }
+      100% {
+        transform: translateY(105vh) translateX(calc(var(--sway, 35px) * -0.5)) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    .stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .envelope-view {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .envelope-view.hidden {
+      display: none;
+    }
+
+    .envelope-card-overlay {
+      width: 100%;
+      max-width: 345px;
+      aspect-ratio: 9 / 16;
+      max-height: 460px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 20px;
+      background-color: #2b060d;
+      background-image: url("envelope-bg.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      border: 2px solid rgba(248, 241, 220, 0.45);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+      transform-origin: top center;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+    }
+
+    .envelope-card-overlay.opening {
+      transform: perspective(900px) rotateX(65deg) translateY(-48px) scale(0.92);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .seal-trigger {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 230, 232, 0.6);
+      background: radial-gradient(circle at 32% 28%, rgba(166, 30, 46, 0.35), rgba(71, 7, 15, 0.45));
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cream);
+      font-family: 'Caveat', cursive;
+      font-size: 24px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .seal-trigger.ready {
+      background: radial-gradient(circle at 32% 28%, rgba(190, 35, 55, 0.52), rgba(90, 10, 20, 0.58));
+      border-color: rgba(248, 241, 220, 0.9);
+      animation: sealGlow 1.5s infinite ease-in-out;
+    }
+
+    .seal-trigger.ready:hover {
+      transform: scale(1.08);
+    }
+
+    @keyframes sealGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(248, 241, 220, 0.6); }
+      50% { box-shadow: 0 0 0 15px rgba(248, 241, 220, 0); }
+    }
+
+    .secret-box {
+      width: 100%;
+      max-width: 330px;
+      margin-top: 24px;
+      background: rgba(34, 6, 12, 0.84);
+      backdrop-filter: blur(6px);
+      padding: 12px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(248, 241, 220, 0.25);
+      text-align: center;
+      min-height: 88px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .secret-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(248, 241, 220, 0.45);
+      padding: 4px 4px 8px;
+      gap: 10px;
+      direction: ltr;
+    }
+
+    .secret-input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--cream);
+      font-family: 'Caveat', cursive;
+      font-size: 29px;
+      text-align: center;
+    }
+
+    .secret-input::placeholder {
+      color: rgba(248, 241, 220, 0.65);
+      font-family: 'Caveat', cursive;
+      font-size: 28px;
+    }
+
+    .arrow-btn {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(248, 241, 220, 0.6);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--cream);
+      font-size: 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .arrow-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateX(2px);
+    }
+
+    .error-msg {
+      margin-top: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fecdd3;
+      min-height: 20px;
+    }
+
+    .tap-seal-text {
+      display: none;
+      font-family: 'Caveat', cursive;
+      font-size: 34px;
+      color: var(--cream);
+      cursor: pointer;
+      animation: fadeSoft 0.45s ease;
+    }
+
+    .tap-seal-text.show {
+      display: block;
+    }
+
+    @keyframes fadeSoft {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .letter-view {
+      display: none;
+      width: 100%;
+      animation: revealLetter 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .letter-view.show {
+      display: block;
+    }
+
+    @keyframes revealLetter {
+      from { opacity: 0; transform: translateY(20px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .bow-top {
+      text-align: center;
+      font-size: 34px;
+      line-height: 1;
+      margin-bottom: -14px;
+      position: relative;
+      z-index: 3;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.2));
+    }
+
+    .blackboard-frame {
+      background: var(--board-bg);
+      border-radius: 22px;
+      padding: 28px 20px;
+      border: 4px solid #7d9898;
+      box-shadow: 0 20px 42px rgba(0, 0, 0, 0.35);
+      text-align: center;
+      color: #ffffff;
+    }
+
+    .letter-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffd6e0;
+      direction: ltr;
+      unicode-bidi: isolate;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    .message-body {
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 2;
+      color: #ffffff;
+      margin-bottom: 20px;
+    }
+
+    .signature-area {
+      padding-top: 14px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.25);
+    }
+
+    .sig-label {
+      font-size: 15px;
+      color: #fbcfe8;
+      font-weight: 700;
+    }
+
+    .sig-value {
+      font-family: 'Caveat', 'Cairo', cursive, sans-serif;
+      font-size: 36px;
+      font-weight: 700;
+      color: #ffffff;
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      margin-top: 2px;
+    }
+
+    .cute-footer {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cute-cat-tag {
+      background: rgba(255, 255, 255, 0.92);
+      color: #18181b;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-family: 'Caveat', 'Cairo', cursive, sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .love-btn {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      background: #18181b;
+      font-size: 32px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s ease;
+    }
+
+    .love-btn:hover {
+      transform: scale(1.08);
+    }
+
+    .close-btn {
+      background: #18181b;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 400px) {
+      .message-body { font-size: 20px; }
+      .letter-title { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sibling-layer" id="siblingLayer" aria-hidden="true"></div>
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+  <main class="stage">
+    <section class="envelope-view" id="envelopeView">
+      <div class="envelope-card-overlay" id="envelopeCard" onclick="openLetter()">
+        <button
+          class="seal-trigger"
+          id="sealTrigger"
+          type="button"
+          aria-label="tap the seal"
+          onclick="openLetter();"
+        >V</button>
+      </div>
+
+      <div class="secret-box">
+        <div class="secret-row" id="secretRow">
+          <input
+            type="text"
+            class="secret-input"
+            id="secretInput"
+            placeholder="secret word"
+            autocomplete="off"
+            aria-label="secret word"
+          />
+          <button class="arrow-btn" type="button" onclick="checkCode()" aria-label="تأكيد الكود">
+            →
+          </button>
+        </div>
+        <div class="error-msg" id="errorMsg" role="alert"></div>
+
+        <div class="tap-seal-text" id="tapSealText" onclick="openLetter()">
+          tap the seal
+        </div>
+      </div>
+    </section>
+
+    <section class="letter-view" id="letterView" aria-live="polite">
+      <div class="bow-top" aria-hidden="true">🎀</div>
+
+      <article class="blackboard-frame">
+        <h1 class="letter-title">A message from your brother yahia bensassi</h1>
+
+        <p class="message-body">
+          شكرا لك على كل شيئ وعلى طبق الذي اعدتيه كان لذيذا جدا وانتهت الكرانتيكة نشالله مرة الجاية نعادوها نحبك اختي اكرام مع تحياتي اخوك يحي ❤️🫰🏻😊
+        </p>
+
+        <div class="signature-area">
+          <div class="sig-label">التوقيع</div>
+          <div class="sig-value">Venom</div>
+        </div>
+      </article>
+
+      <div class="cute-footer">
+        <div class="cute-cat-tag">🐱 ♥ ♥ ♥ cute</div>
+        <div class="controls-row">
+          <button class="love-btn" type="button" onclick="celebrate()" aria-label="قلوب وقصاصات">
+            🥰
+          </button>
+          <button class="close-btn" type="button" onclick="resetAll()">
+            إغلاق الظرف
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SECRET_CODE = "VENOM";
+    const siblingEmojis = ["❤️", "💖", "🤍", "🫶", "😊", "✨", "🎁", "🌸"];
+    const confettiColors = ["#e11d48", "#fb7185", "#fda4af", "#ffffff", "#f59e0b", "#ec4899"];
+
+    let unlocked = false;
+    let isOpening = false;
+    const inputEl = document.getElementById("secretInput");
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        checkCode();
+      }
+    });
+
+    function checkCode() {
+      const val = inputEl.value.trim().toUpperCase();
+      const err = document.getElementById("errorMsg");
+
+      if (val === SECRET_CODE) {
+        unlocked = true;
+        err.textContent = "";
+        document.getElementById("secretRow").style.display = "none";
+        document.getElementById("tapSealText").classList.add("show");
+        document.getElementById("sealTrigger").classList.add("ready");
+      } else {
+        err.textContent = "الكلمة السرية غير صحيحة، جرّبي مرة أخرى ✨";
+      }
+    }
+
+    function openLetter() {
+      if (!unlocked) {
+        document.getElementById("errorMsg").textContent = "اكتبي الكلمة السرية أولاً لفتح الظرف 🔒";
+        inputEl.focus();
+        return;
+      }
+
+      if (isOpening) return;
+      isOpening = true;
+
+      const card = document.getElementById("envelopeCard");
+      card.classList.add("opening");
+      launchConfetti();
+
+      setTimeout(() => {
+        document.getElementById("envelopeView").classList.add("hidden");
+        document.body.classList.add("letter-mode");
+        document.getElementById("letterView").classList.add("show");
+        isOpening = false;
+      }, 650);
+    }
+
+    function celebrate() {
+      launchConfetti();
+      for (let i = 0; i < 10; i++) {
+        setTimeout(spawnSiblingItem, i * 110);
+      }
+    }
+
+    function resetAll() {
+      unlocked = false;
+      isOpening = false;
+      inputEl.value = "";
+      document.getElementById("errorMsg").textContent = "";
+      document.getElementById("secretRow").style.display = "flex";
+      document.getElementById("tapSealText").classList.remove("show");
+      document.getElementById("sealTrigger").classList.remove("ready");
+      document.getElementById("envelopeCard").classList.remove("opening");
+      document.getElementById("letterView").classList.remove("show");
+      document.body.classList.remove("letter-mode");
+      document.getElementById("envelopeView").classList.remove("hidden");
+    }
+
+    function spawnSiblingItem() {
+      const layer = document.getElementById("siblingLayer");
+      const item = document.createElement("span");
+      item.className = "sibling-float";
+      item.textContent = siblingEmojis[Math.floor(Math.random() * siblingEmojis.length)];
+
+      const duration = 5.5 + Math.random() * 4;
+      item.style.left = Math.random() * 100 + "%";
+      item.style.fontSize = (18 + Math.random() * 14) + "px";
+      item.style.animationDuration = duration + "s";
+
+      layer.appendChild(item);
+      setTimeout(() => item.remove(), duration * 1000);
+    }
+
+    function launchConfetti() {
+      const layer = document.getElementById("confettiLayer");
+      for (let i = 0; i < 45; i++) {
+        const piece = document.createElement("span");
+        piece.className = "confetti-piece";
+
+        const duration = 2.2 + Math.random() * 1.7;
+        const delay = Math.random() * 0.4;
+        piece.style.left = Math.random() * 100 + "%";
+        piece.style.backgroundColor = confettiColors[Math.floor(Math.random() * confettiColors.length)];
+        piece.style.setProperty("--dur", duration + "s");
+        piece.style.setProperty("--sway", ((Math.random() > 0.5 ? 1 : -1) * (25 + Math.random() * 45)) + "px");
+        piece.style.animationDelay = delay + "s";
+
+        layer.appendChild(piece);
+        setTimeout(() => piece.remove(), (duration + delay) * 1000 + 200);
+      }
+    }
+
+    for (let i = 0; i < 10; i++) {
+      setTimeout(spawnSiblingItem, i * 450);
+    }
+    setInterval(spawnSiblingItem, 1000);
+  </script>
+</body>
+</html>
